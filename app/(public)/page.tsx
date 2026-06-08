@@ -4,11 +4,16 @@ import { format } from 'date-fns'
 import { uk } from 'date-fns/locale'
 
 export default async function HomePage() {
-  const posts = await prisma.post.findMany({
-    where: { published: true },
-    include: { category: true },
-    orderBy: { publishedAt: 'desc' },
-  })
+  let posts: Awaited<ReturnType<typeof prisma.post.findMany>> = []
+  try {
+    posts = await prisma.post.findMany({
+      where: { published: true },
+      include: { category: true },
+      orderBy: { publishedAt: 'desc' },
+    })
+  } catch {
+    // DB not available in local dev without DATABASE_URL
+  }
 
   return (
     <div>

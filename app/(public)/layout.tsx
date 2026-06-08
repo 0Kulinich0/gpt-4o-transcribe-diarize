@@ -3,7 +3,12 @@ import Link from 'next/link'
 import PageViewTracker from '@/components/analytics/PageViewTracker'
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } })
+  let categories: Awaited<ReturnType<typeof prisma.category.findMany>> = []
+  try {
+    categories = await prisma.category.findMany({ orderBy: { name: 'asc' } })
+  } catch {
+    // DB not available
+  }
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100">
